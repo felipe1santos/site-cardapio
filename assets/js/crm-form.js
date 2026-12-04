@@ -51,6 +51,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
       body: JSON.stringify(body),
+      keepalive: true, // o lead termina de gravar mesmo se a pessoa sair da página (ex.: "Adquirir assinatura agora")
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'erro'); return j; }); });
   }
 
