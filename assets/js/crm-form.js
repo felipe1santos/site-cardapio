@@ -3,8 +3,9 @@
  * grava o lead (com as respostas e a origem) no funil da oferta e abre o WhatsApp.
  * Uso: <script src=".../crm-form.js" data-offer="ID-DA-OFERTA" data-phone="5527999999999" defer></script>
  * data-phone: links wa.me desse número abrem o formulário. Qualquer elemento com data-crm-form também abre.
- * data-checkout="URL" no botão clicado (botões de plano): no fim do formulário vai para essa URL (pagamento
- * no app) em vez do WhatsApp. data-plano="Nome" entra nas respostas do lead.
+ * data-checkout="URL" no botão clicado (botões de plano): no fim do formulário, em vez do WhatsApp, abre a tela
+ * "Recebemos os seus dados" com 2 opções: Aguardar ser chamado (fecha) ou Adquirir assinatura agora (vai para
+ * essa URL, o pagamento no app). data-plano="Nome" entra nas respostas do lead.
  * As perguntas vêm do CRM (Configurações › Formulário e rastreio).
  */
 (function () {
@@ -71,7 +72,7 @@
   // ---- estilos
   var css = '' +
     '.crmf-bg{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,-apple-system,sans-serif;animation:crmf-fade .3s ease-out both;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +
-    '.crmf{background:#fff;border-radius:20px;width:100%;max-width:460px;box-shadow:0 24px 60px rgba(0,0,0,.3);position:relative;color:#0f172a;overflow:hidden;max-height:calc(100vh - 32px);display:flex;flex-direction:column;animation:crmf-pop .55s cubic-bezier(.2,.9,.3,1.12) both}' +
+    '.crmf{background:#fff;border-radius:20px;width:100%;max-width:560px;box-shadow:0 24px 60px rgba(0,0,0,.3);position:relative;color:#0f172a;overflow:hidden;max-height:calc(100vh - 32px);display:flex;flex-direction:column;animation:crmf-pop .55s cubic-bezier(.2,.9,.3,1.12) both}' +
     '.crmf-bg.saindo{animation:crmf-fade .2s ease-in reverse both}.crmf-bg.saindo .crmf{animation:crmf-out .2s ease-in both}' +
     '.crmf-bar{height:5px;background:#eef2f7}.crmf-bar i{display:block;height:100%;background:linear-gradient(90deg,#EE6A2C,#25D366);transition:width .3s ease}' +
     '.crmf-body{padding:26px 26px 22px;overflow-y:auto}' +
@@ -97,8 +98,21 @@
     '.crmf-next:hover{background:#0F1B3D}.crmf-next.wa{background:#25D366}.crmf-next.wa:hover{background:#1eba57}.crmf-next:disabled{opacity:.7;cursor:wait}' +
     '.crmf-hint{font-size:12px;color:#94a3b8;margin-top:12px;text-align:right}' +
     '.crmf-foot{font-size:12px;color:#94a3b8;text-align:center;padding:0 26px 18px}' +
+    '.crmf-ok{text-align:center;padding:34px 28px 28px}' +
+    '.crmf-ok .crmf-x{position:absolute;right:12px;top:12px}' +
+    '.crmf-check{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:#22C55E;display:grid;place-items:center;box-shadow:0 0 0 10px #DCFCE7;animation:crmf-pop .5s cubic-bezier(.2,.9,.3,1.3) .1s both}' +
+    '.crmf-check svg{width:40px;height:40px}' +
+    '.crmf-ok h2{margin:0 0 8px;font-size:24px;font-weight:800;line-height:1.25;color:#0f172a}' +
+    '.crmf-ok p{margin:0 0 24px;font-size:15px;color:#64748b}' +
+    '.crmf-acoes{display:grid;grid-template-columns:1fr 1fr;gap:12px}' +
+    '.crmf-acao{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;aspect-ratio:1/1;max-height:190px;width:100%;padding:16px 12px;border-radius:16px;font:700 16px/1.3 Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s,border-color .12s}' +
+    '.crmf-acao svg{width:34px;height:34px;flex:none}' +
+    '.crmf-acao:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.12)}' +
+    '.crmf-acao:focus-visible{outline:3px solid #1F3F8A;outline-offset:3px}' +
+    '.crmf-acao.espera{background:#fff;border:2px solid #e2e8f0;color:#334155}.crmf-acao.espera:hover{border-color:#94a3b8}' +
+    '.crmf-acao.assina{background:#EE6A2C;border:2px solid #EE6A2C;color:#fff}.crmf-acao.assina:hover{background:#d95a1f;border-color:#d95a1f}' +
     '@keyframes crmf-fade{from{opacity:0}to{opacity:1}}@keyframes crmf-pop{0%{opacity:0;transform:translate(var(--fx,0),var(--fy,40px)) scale(.15)}60%{opacity:1}100%{opacity:1;transform:none}}@keyframes crmf-out{to{opacity:0;transform:translateY(16px) scale(.94)}}@keyframes crmf-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
-    '@media (prefers-reduced-motion:reduce){.crmf-bg,.crmf,.crmf-step{animation:none!important}}@media (max-width:480px){.crmf-body{padding:22px 20px 18px}.crmf-q{font-size:19px}}';
+    '@media (prefers-reduced-motion:reduce){.crmf-bg,.crmf,.crmf-step{animation:none!important}}@media (max-width:480px){.crmf-body{padding:22px 20px 18px}.crmf-q{font-size:19px}.crmf-ok{padding:30px 18px 20px}.crmf-ok h2{font-size:21px}.crmf-acao{font-size:14px;gap:8px}.crmf-acao svg{width:28px;height:28px}}';
   var st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
@@ -170,7 +184,9 @@
       bar.style.width = Math.round((step / fields.length) * 100) + '%';
       var html = '<div class="crmf-top"><span class="crmf-count">' + (step + 1) + ' de ' + fields.length + '</span>' +
         '<button type="button" class="crmf-x" aria-label="Fechar">&times;</button></div>';
-      if (step === 0) html += '<div class="crmf-intro"><b>' + esc(cfg.title) + '</b><span>' + esc(cfg.subtitle) + '</span></div>';
+      if (step === 0) html += checkout
+        ? '<div class="crmf-intro"><b>' + esc(plano ? 'Plano ' + plano : 'Assinar o Menuzia') + '</b><span>Responda rapidinho: leva menos de 1 minuto.</span></div>'
+        : '<div class="crmf-intro"><b>' + esc(cfg.title) + '</b><span>' + esc(cfg.subtitle) + '</span></div>';
       html += '<form class="crmf-step" novalidate><label class="crmf-q" for="crmf-in">' + esc(f.label) + (f.required ? '' : '<small>(opcional)</small>') + '</label>';
       if (t === 'choice') {
         html += '<div class="crmf-opts">' + (f.options || []).filter(Boolean).map(function (o, i) {
@@ -186,7 +202,7 @@
       }
       html += '<div class="crmf-err" hidden></div><div class="crmf-nav">' +
         (step > 0 ? '<button type="button" class="crmf-back">← Voltar</button>' : '') +
-        (t === 'choice' && !last ? '' : '<button type="submit" class="crmf-next' + (last ? ' wa' : '') + '">' + (last ? (checkout ? 'Ir para o pagamento →' : esc(cfg.button_text || 'Falar no WhatsApp')) : 'Continuar →') + '</button>') +
+        (t === 'choice' && !last ? '' : '<button type="submit" class="crmf-next' + (last ? ' wa' : '') + '">' + (last ? (checkout ? 'Enviar meus dados →' : esc(cfg.button_text || 'Falar no WhatsApp')) : 'Continuar →') + '</button>') +
         '</div>' + (t !== 'choice' && t !== 'textarea' ? '<div class="crmf-hint">ou aperte Enter ↵</div>' : '') + '</form>';
       body.innerHTML = html;
 
@@ -232,26 +248,54 @@
       sending = true;
       bar.style.width = '100%';
       var btn = body.querySelector('.crmf-next');
-      if (btn) { btn.disabled = true; btn.textContent = checkout ? 'Abrindo o pagamento…' : 'Abrindo o WhatsApp…'; }
+      if (btn) { btn.disabled = true; btn.textContent = checkout ? 'Enviando…' : 'Abrindo o WhatsApp…'; }
       var data = { answers: [] };
       fields.forEach(function (f) {
         var v = (vals[f.key] || '').trim();
         if (CORE.indexOf(f.key) >= 0) data[f.key] = v;
         if (v) data.answers.push({ key: f.key, label: f.label, value: v }); // todas as respostas, na ordem
       });
-      if (plano) data.answers.push({ key: 'plano', label: 'Plano escolhido', value: plano + (checkout ? ' (foi para o pagamento)' : '') });
+      if (plano) data.answers.push({ key: 'plano', label: 'Plano escolhido', value: plano });
       if (window.gtag) try { window.gtag('event', 'generate_lead', { method: 'crm_form' }); } catch (x) { /* sem gtag */ }
       if (window.fbq) try { window.fbq('track', 'Lead'); } catch (x) { /* sem pixel */ }
       if (checkout) {
-        if (window.fbq) try { window.fbq('track', 'InitiateCheckout'); } catch (x) { /* sem pixel */ }
-        var ir = function () { window.location.href = checkout; };
-        var t0 = setTimeout(ir, 4000); // CRM lento: não segura o cliente na frente do pagamento
+        var feito = false;
+        var ok = function () { if (!feito) { feito = true; sucesso(); } };
+        var t0 = setTimeout(ok, 4000); // CRM lento: não segura o cliente esperando
         return rpc('submit_lead_form', { p_offer: OFFER, p_data: data, p_source: source() })
-          .then(function () { clearTimeout(t0); ir(); }, function () { clearTimeout(t0); ir(); });
+          .then(function () { clearTimeout(t0); ok(); }, function () { clearTimeout(t0); ok(); });
       }
       rpc('submit_lead_form', { p_offer: OFFER, p_data: data, p_source: source() })
         .then(function (r) { goWhatsapp(r && r.whatsapp_url, fallbackHref); })
         .catch(function () { goWhatsapp(null, fallbackHref); }); // CRM fora do ar: não perde o contato
+    }
+
+    // segundo modal: confirmação + escolha do próximo passo (só nos botões de plano)
+    function sucesso() {
+      var velho = bg.querySelector('.crmf');
+      velho.style.animation = 'crmf-out .18s ease-in both';
+      setTimeout(function () {
+        var card = document.createElement('div');
+        card.className = 'crmf crmf-ok';
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('aria-modal', 'true');
+        card.setAttribute('aria-labelledby', 'crmf-ok-t');
+        card.innerHTML = '<button type="button" class="crmf-x" aria-label="Fechar">&times;</button>' +
+          '<div class="crmf-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
+          '<h2 id="crmf-ok-t">Recebemos os seus dados!</h2>' +
+          '<p>Entraremos em contato em breve.</p>' +
+          '<div class="crmf-acoes">' +
+            '<button type="button" class="crmf-acao espera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Aguardar ser chamado</button>' +
+            '<a class="crmf-acao assina" href="' + esc(checkout) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>Adquirir assinatura agora</a>' +
+          '</div>';
+        velho.replaceWith(card);
+        card.querySelector('.crmf-x').addEventListener('click', close);
+        card.querySelector('.crmf-acao.espera').addEventListener('click', close);
+        card.querySelector('.crmf-acao.assina').addEventListener('click', function () {
+          if (window.fbq) try { window.fbq('track', 'InitiateCheckout'); } catch (x) { /* sem pixel */ }
+        });
+        card.querySelector('.crmf-acao.assina').focus();
+      }, 180);
     }
 
     render();
